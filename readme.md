@@ -1,50 +1,50 @@
-# SecureMasker: Yerel Veri Anonimleştirme Aracı
+# SecureMasker: Local Data Anonymization Tool
 
-SecureMasker, hassas verilerin (PII) kurum dışına veya internet ortamına çıkmadan, tamamen yerel ağda (on-premise) anonimleştirilmesi amacıyla geliştirilmiş bir yardımcı araçtır. KVKK ve GDPR uyumluluk süreçlerinde; log dosyaları, veritabanı dökümleri veya metin tabanlı dokümanlar üzerindeki hassas bilgilerin temizlenmesi ihtiyacına yönelik profesyonel bir çözüm sunar.
+SecureMasker is a utility tool developed to anonymize sensitive data (PII) entirely within the local network (on-premise), without the data leaving the organization or reaching the internet. It provides a professional solution for sanitizing sensitive information in log files, database dumps, or text-based documents, especially for KVKK and GDPR compliance processes.
 
-## Temel Özellikler
+## Core Features
 
-- Tam Yerel İşleme: Veri işleme mantığı tamamen yerel makinede çalışır; dış API çağrısı yapılmaz ve tarayıcı dışına veri iletilmez.
-- Air-Gapped Uyumluluğu: İnternet erişimi kısıtlı veya tamamen kapalı devre sistemlerde çalışabilecek şekilde optimize edilmiştir.
-- Esnek Veri Tanıma: TCKN, IBAN, Kredi Kartı numaraları, IP adresleri ve iletişim bilgileri gibi kritik veri türlerini Regex tabanlı motoruyla tespit eder.
-- Çift Kanallı Anonimleştirme: İhtiyaca göre doğrudan maskeleme veya geri döndürülebilir tokenization (UUID) yöntemlerini destekler.
-- Otomatik Raporlama: İşlem sonuçlarını ve istatistikleri kullanıcı dizini altında rapor olarak saklar.
+- Fully Local Processing: The data processing logic runs entirely on the local machine; no external API calls are made, and data is not transmitted outside the browser.
+- Air-Gapped Compatibility: Optimized to operate in systems with restricted internet access or in completely isolated closed-circuit environments.
+- Flexible Data Recognition: Detects critical data types such as National IDs (TCKN), IBANs, Credit Card numbers, IP addresses, and contact information using its Regex-based engine.
+- Dual-Channel Anonymization: Supports direct masking or reversible tokenization (UUID) methods based on requirements.
+- Automated Reporting: Saves processing results and statistics as a report under the user directory.
 
-## Mimari Yapı
+## Architecture
 
-Uygulama, performans ve hafiflik dengesi gözetilerek Python/FastAPI backend ve modern standartlarda HTML5/JS frontend mimarisi üzerine inşa edilmiştir. Dış kaynaklı font veya kütüphane bağımlılığı barındırmaz; bu sayede izole sistemlerde görsel kayıp yaşanmaz.
+The application is built on a Python/FastAPI backend and a modern HTML5/JS frontend architecture, balancing performance and a lightweight footprint. It contains no external font or library dependencies; thus, no visual loss occurs in isolated systems.
 
-## Sürümler ve Kurulum Politikası
+## Releases and Installation Policy
 
-Proje, dağıtım senaryolarına göre iki farklı sürüm halinde sunulmaktadır:
+The project is provided in two different versions depending on deployment scenarios:
 
-### v1.1 - Standalone (Bağımsız) Sürüm
-Bu sürüm, tüm kütüphane bağımlılıklarını paket içerisinde barındırır. Hiçbir aşamada internet bağlantısı gerektirmez.
+### v1.1 - Standalone Version
+This version includes all library dependencies within the package. It requires no internet connection at any stage.
 
-1. Arşivi yerel bir dizine çıkartın.
-2. `install.bat` dosyasını çalıştırın (Sanal ortam kurulumu yerel paketler üzerinden otomatik tamamlanacaktır).
-3. `run.bat` dosyası ile uygulamayı başlatın.
+1. Extract the archive to a local directory.
+2. Run the `install.bat` file (Virtual environment setup will be completed automatically using local packages).
+3. Start the application using the `run.bat` file.
 
-### v1.0 - External (Harici) Sürüm
-Bağımlılıkların kurulum anında indirilmesini gerektiren temel sürümdür.
+### v1.0 - External Version
+The base version that requires downloading dependencies during the installation.
 
-1. `download_wheels.bat` dosyasını internet erişimi olan bir makinede çalıştırarak gereksinimleri indirin.
-2. Hazırlanan klasörü hedef sisteme (air-gapped) taşıyın.
-3. `install.bat` ve ardından `run.bat` komutlarını izleyin.
+1. Run the `download_wheels.bat` file on a machine with internet access to download the requirements.
+2. Transfer the prepared folder to the target system (air-gapped).
+3. Follow the `install.bat` and then `run.bat` commands.
 
-## Kullanım Rehberi
+## Usage Guide
 
-Uygulama başlatıldığında sisteminizdeki varsayılan tarayıcı üzerinden kontrol paneli açılacaktır. 
+Upon starting the application, the control panel will open via your system's default browser.
 
-- Veri Girişi: Analiz edilecek dosyayı (TXT, CSV, XML, JSON, LOG) arayüze sürükleyip bırakın.
-- Yöntem Seçimi: İş gereksinimlerinize göre maskeleme veya tokenization seçeneklerinden birini belirleyin.
-- Sonuç ve Çıktı: İşlem tamamlandığında arayüz üzerinden sonuçları önizleyebilir ve anonimleştirilmiş dosyayı indirebilirsiniz. 
-- Kayıt Lokasyonu: Tüm işlem çıktıları otomatik olarak sisteminizdeki PII_Anonymizer_Output klasöründe arşivlenir.
+- Data Input: Drag and drop the file to be analyzed (TXT, CSV, XML, JSON, LOG) into the interface.
+- Method Selection: Choose either masking or tokenization options according to your business requirements.
+- Result and Output: Once processing is complete, you can preview the results via the interface and download the anonymized file.
+- Save Location: All process outputs are automatically archived in the PII_Anonymizer_Output folder on your system.
 
-## Yasal Not ve Sorumluluk Reddi
+## Legal Note and Disclaimer
 
-Bu araç, veri anonimleştirme süreçlerini kolaylaştırmak için tasarlanmış teknik bir yardımcıdır. Veri setinin karmaşıklığına bağlı olarak tespit oranlarında farklılıklar oluşabilir. Kritik operasyonlarda manuel doğrulama yapılması ve sonuçların denetlenmesi önerilir.
+This tool is a technical utility designed to facilitate data anonymization processes. Detection rates may vary depending on the complexity of the dataset. Manual verification and auditing of results are recommended for critical operations.
 
 ---
-Geliştirici: Tarık Cihangir Çanak
-İletişim: [LinkedIn](https://www.linkedin.com/in/tcanak/)
+Developer: Tarık Cihangir Çanak
+Contact: [LinkedIn](https://www.linkedin.com/in/tcanak/)
