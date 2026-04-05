@@ -18,12 +18,13 @@ from engine.anonymizers import anonymize
 
 BASE_DIR = Path(__file__).parent
 STATIC_DIR = BASE_DIR / "static"
+# Create output directory in user home for cross-platform compatibility
 OUTPUT_DIR = Path.home() / "PII_Anonymizer_Output"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 PORT = 8000
 
-app = FastAPI(title="PII Anonymizer", docs_url=None, redoc_url=None)
+app = FastAPI(title="SecureMasker PII Anonymizer", docs_url=None, redoc_url=None)
 
 class AnonymizeRequest(BaseModel):
     content: str
@@ -32,35 +33,13 @@ class AnonymizeRequest(BaseModel):
     token_map: Optional[dict] = None
     filename: Optional[str] = "input"
 
-class DetectRequest(BaseModel):
-    content: str
-    format: str = "text"
-
 @app.get("/", response_class=HTMLResponse)
 async def root():
     return FileResponse(STATIC_DIR / "index.html")
 
-@app.post("/detect")
-async def detect_pii(req: DetectRequest):
-    if req.format == "json":
-        try:
-            data = json.loads(req.content)
-            matches = detect_in_json(data)
-        except:
-            matches = detect_in_text(req.content)
-    else:
-        matches = detect_in_text(req.content)
-    
-    summary = {}
-    for m in matches:
-        summary[m.label] = summary.get(m.label, 0) + 1
-    return {
-        "matches": [{"type": m.type, "value": m.value, "start": m.start, "end": m.end, "label": m.label} for m in matches],
-        "summary": summary
-    }
-
 @app.post("/anonymize")
 async def do_anonymize(req: AnonymizeRequest):
+    # Detection logic based on format
     if req.format == "json":
         try:
             data = json.loads(req.content)
@@ -70,8 +49,10 @@ async def do_anonymize(req: AnonymizeRequest):
     else:
         matches = detect_in_text(req.content)
 
+    # Execute anonymization
     result = anonymize(req.content, matches, req.method, req.token_map)
     
+    # Save files to output directory
     stem = req.filename.split('.')[0]
     out_path = OUTPUT_DIR / f"{stem}_anonymized.txt"
     out_path.write_text(result["anonymized"], encoding="utf-8")
@@ -80,9 +61,7 @@ async def do_anonymize(req: AnonymizeRequest):
         map_path = OUTPUT_DIR / f"{stem}_token_map.json"
         map_path.write_text(json.dumps(result["token_map"], ensure_ascii=False, indent=2), encoding="utf-8")
 
-    report_path = OUTPUT_DIR / f"{stem}_report.json"
-    report_path.write_text(json.dumps(result["report"], ensure_ascii=False, indent=2), encoding="utf-8")
-
+    # Generate summary for UI
     summary = {}
     for m in matches:
         summary[m.label] = summary.get(m.label, 0) + 1
@@ -90,7 +69,6 @@ async def do_anonymize(req: AnonymizeRequest):
     return {
         "anonymized": result["anonymized"],
         "report": result["report"],
-        "token_map": result.get("token_map"),
         "total": len(matches),
         "summary": summary,
         "saved_to": str(out_path),
@@ -107,11 +85,9 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 if __name__ == "__main__":
     url = f"http://localhost:{PORT}"
-    print(f"\n🔒 PII Anonymizer başlatılıyor...")
-    print(f"📂 Çıktı dizini: {OUTPUT_DIR}")
-    print(f"🌐 Adres: {url}")
-    print("   (Firefox önerilir)\n")
-    print("   Durdurmak için: Ctrl+C...")
+    print(f"\n🔒 SecureMasker is starting...")
+    print(f"📂 Output directory: {OUTPUT_DIR}")
+    print(f"🌐 Address: {url}\n")
     
     def open_browser():
         webbrowser.open(url)
